@@ -16,9 +16,70 @@ public:
     {
         cout << this->re << ((this->im >= 0) ? "+" : "") << this->im << "i\n";
     }
+
+    cpx &operator+=(cpx const &x)
+    {
+        this->re = this->re + x.re;
+        this->im = this->im + x.im;
+        return *this;
+    }
+
+    cpx& operator-=(cpx const &x)
+    {
+        this -> re = this -> re - x.re;
+        this -> im = this -> im - x.im;
+        return *this;
+    }
+
+    cpx& operator*=(cpx const &x)
+    {
+        cpx a(this -> re, this -> im);
+        this -> re = a.re * x.re - a.im * x.im;
+        this -> im = a.re * x.im + a.im * x.re;
+        return *this;
+    }
+
+    cpx& operator/=(cpx const &x)
+    {
+        cpx a(this -> re, this -> im);
+        this -> re = (a.re * x.re + a.im * x.im) / (x.re * x.re + x.im * x.im);
+        this -> im = (a.im * x.re - a.re * x.im) / (x.re * x.re + x.im * x.im);
+        return *this;
+    }
+
+    cpx& operator++()
+    {
+        this -> re = this -> re + 1;
+        this -> im = this -> im + 1;
+        return *this;
+    }
+
+    cpx operator++(int)
+    {
+        cpx a(this -> re, this -> im);
+        this -> re = this -> re + 1;
+        this -> im = this -> im + 1;
+        return a;
+    }
+
+    cpx& operator--()
+    {
+        this -> re = this -> re - 1;
+        this -> im = this -> im - 1;
+        return *this;
+    }
+
+    cpx operator--(int)
+    {
+        cpx a(this -> re, this -> im);
+        this -> re = this -> re - 1;
+        this -> im = this -> im - 1;
+        return a;
+    }
+
 };
 
-cpx operator+(cpx a, cpx b)
+cpx operator+(cpx const &a, cpx const &b)
 {
     cpx c(a);
     c.re += b.re;
@@ -26,7 +87,7 @@ cpx operator+(cpx a, cpx b)
     return c;
 }
 
-cpx operator-(cpx a, cpx b)
+cpx operator-(cpx const &a, cpx const &b)
 {
     cpx c(a);
     c.re -= b.re;
@@ -34,7 +95,7 @@ cpx operator-(cpx a, cpx b)
     return c;
 }
 
-cpx operator*(cpx a, cpx b)
+cpx operator*(cpx const &a, cpx const &b)
 {
     cpx c;
     c.re = a.re * b.re - a.im * b.im;
@@ -42,7 +103,7 @@ cpx operator*(cpx a, cpx b)
     return c;
 }
 
-cpx operator/(cpx a, cpx b)
+cpx operator/(cpx const &a, cpx const &b)
 {
     cpx c;
     c.re = (a.re * b.re + a.im * b.im) / (b.re * b.re + b.im * b.im);
@@ -50,38 +111,95 @@ cpx operator/(cpx a, cpx b)
     return c;
 }
 
-float operator~(cpx a) {return sqrt(a.im * a.im + a.re * a.re);}
+float operator~(cpx const &a) {return sqrt(a.im * a.im + a.re * a.re);}
+
+bool operator==(cpx const &a, cpx const &b)
+{
+    if (a.re == b.re && a.im == b.im) return true;
+    return false;
+}
+
+bool operator!=(cpx const &a, cpx const &b)
+{
+    if (a.re == b.re && a.im == b.im) return false;
+    return true;
+}
+
+ostream& operator<<(ostream& out, cpx const &x)
+{
+    if (x.re != 0 && x.im != 0) out << x.re << ((x.im > 0)? "+" : "") << x.im << "i";
+    else if (x.re == 0 && x.im != 0) out << x.im << "i";
+    else out << x.re;
+    return out;
+}
+
+istream& operator>>(istream& in, cpx& x)
+{
+    in >> x.re >> x.im;
+    return in;
+}
+
+
 
 int main()
 {
-    float re, im;
+    cpx x, y;
 
     cout << "Enter first complex number (re im): ";
-    cin >> re >> im;
-    cpx x(re, im);
+    cin >> x;
 
     cout << "Enter second complex number (re im): ";
-    cin >> re >> im;
-    cpx y(re, im);
+    cin >> y;
 
-    cout << "\nSum: ";
-    (x + y).print();
+    cout << "\nx = " << x << "\ny = " << y << '\n';
 
-    cout << "Difference: ";
-    (x - y).print();
+    cout << "\nArithmetic operators:\n";
+    cout << "x + y = " << x + y << '\n';
+    cout << "x - y = " << x - y << '\n';
+    cout << "x * y = " << x * y << '\n';
+    cout << "x / y = " << x / y << '\n';
 
-    cout << "Product: ";
-    (x * y).print();
+    cout << "\nCompound assignment operators:\n";
 
-    if (y.re != 0 || y.im != 0)
-    {
-        cout << "Divison: ";
-        (x / y).print();
-    }
-    else
-        cout << "Division by zero is not allowed!\n";
+    cpx a = x;
+    a += y;
+    cout << "x += y: " << a << '\n';
 
-    cout << "Module of first number: " << ~x << '\n';
+    a = x;
+    a -= y;
+    cout << "x -= y: " << a << '\n';
+
+    a = x;
+    a *= y;
+    cout << "x *= y: " << a << '\n';
+
+    a = x;
+    a /= y;
+    cout << "x /= y: " << a << '\n';
+
+    cout << "\nComparison operators:\n";
+    cout << "x == y: " << (x == y) << '\n';
+    cout << "x != y: " << (x != y) << '\n';
+
+    cout << "\nIncrement operators:\n";
+
+    a = x;
+    cout << "++x: " << ++a << '\n';
+
+    a = x;
+    cout << "x++: " << a++ << '\n';
+    cout << "After x++: " << a << '\n';
+
+    cout << "\nDecrement operators:\n";
+
+    a = x;
+    cout << "--x: " << --a << '\n';
+
+    a = x;
+    cout << "x--: " << a-- << '\n';
+    cout << "After x--: " << a << '\n';
+
+    cout << "\nModule of x: " << ~x << '\n';
 
     return 0;
 }
